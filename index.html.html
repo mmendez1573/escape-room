@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Código de la Innovación Pedagógica — Escape Room</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=DM+Sans:wght@400;500&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --purple-light: #EEEDFE;
+    --purple-mid: #534AB7;
+    --purple-dark: #3C3489;
+    --teal-light: #E1F5EE;
+    --teal-mid: #1D9E75;
+    --teal-dark: #085041;
+    --amber-light: #FAEEDA;
+    --amber-mid: #EF9F27;
+    --red-light: #FCEBEB;
+    --red-mid: #E24B4A;
+    --gray-bg: #F7F6F2;
+    --gray-card: #FFFFFF;
+    --gray-border: rgba(0,0,0,0.10);
+    --gray-border-strong: rgba(0,0,0,0.18);
+    --text-primary: #1A1A1A;
+    --text-secondary: #5A5A5A;
+    --text-tertiary: #9A9A9A;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--gray-bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .site-header {
+    background: var(--purple-mid);
+    padding: 1.25rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .site-header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--purple-light);
+    letter-spacing: 0.01em;
+  }
+  .header-badge {
+    font-size: 12px;
+    background: rgba(255,255,255,0.15);
+    color: var(--purple-light);
+    padding: 4px 12px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    background: var(--purple-dark);
+    padding: 0.75rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .progress-step {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: rgba(238,237,254,0.5);
+    transition: color 0.3s;
+  }
+  .progress-step.active { color: var(--purple-light); }
+  .progress-step.done { color: #9FE1CB; }
+  .progress-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    transition: background 0.3s;
+  }
+  .progress-step.active .progress-dot { background: var(--purple-light); }
+  .progress-step.done .progress-dot { background: #1D9E75; }
+  .progress-sep { color: rgba(255,255,255,0.2); font-size: 10px; }
+
+  /* MAIN LAYOUT */
+  .main {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  /* SCREENS */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* CARDS */
+  .card {
+    background: var(--gray-card);
+    border: 0.5px solid var(--gray-border);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 1rem;
+  }
+  .card-label {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    margin-bottom: 6px;
+  }
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+  }
+
+  /* STORY BOX */
+  .story-box {
+    background: var(--purple-light);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    font-size: 14px;
+    color: #3C3489;
+    line-height: 1.75;
+    margin-bottom: 1.5rem;
+    border-left: 3px solid var(--purple-mid);
+  }
+
+  /* CLUE BOX */
+  .clue-box {
+    border: 0.5px solid var(--gray-border-strong);
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+  .clue-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-tertiary);
+    margin-bottom: 12px;
+  }
+
+  /* RIDDLE BOX */
+  .riddle-box {
+    background: var(--amber-light);
+    border: 0.5px solid var(--amber-mid);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+  .riddle-text {
+    font-size: 14px;
+    color: #633806;
+    line-height: 1.7;
+    font-style: italic;
+  }
+
+  /* INPUTS */
+  .answer-group { margin-bottom: 1.25rem; }
+  .answer-label { font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; }
+  .answer-input {
+    width: 100%;
+    padding: 10px 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    border: 0.5px solid var(--gray-border-strong);
+    border-radius: 8px;
+    background: #FAFAF8;
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .answer-input:focus { border-color: var(--purple-mid); }
+  .hint-text { font-size: 12px; color: var(--text-tertiary); margin-top: 5px; }
+  .error-msg { font-size: 13px; color: var(--red-mid); margin-top: 6px; display: none; }
+  .error-msg.show { display: block; }
+  .success-msg { font-size: 13px; color: var(--teal-mid); margin-top: 6px; display: none; font-weight: 500; }
+  .success-msg.show { display: block; }
+
+  /* BUTTONS */
+  .btn-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--purple-mid);
+    color: var(--purple-light);
+    border: none;
+    padding: 11px 24px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-primary:hover { background: var(--purple-dark); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--text-secondary);
+    border: 0.5px solid var(--gray-border-strong);
+    padding: 11px 24px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-secondary:hover { background: var(--gray-bg); }
+
+  /* INTRO */
+  .intro-hero {
+    text-align: center;
+    padding: 3rem 2rem 2rem;
+    background: var(--gray-card);
+    border: 0.5px solid var(--gray-border);
+    border-radius: 16px;
+    margin-bottom: 1rem;
+  }
+  .intro-icon { font-size: 48px; margin-bottom: 1rem; }
+  .intro-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 10px;
+  }
+  .intro-sub {
+    font-size: 15px;
+    color: var(--text-secondary);
+    max-width: 440px;
+    margin: 0 auto 2rem;
+    line-height: 1.7;
+  }
+  .mission-list {
+    text-align: left;
+    max-width: 380px;
+    margin: 0 auto 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .mission-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 0.5px solid var(--gray-border);
+    border-radius: 10px;
+    background: var(--gray-bg);
+  }
+  .mission-num {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: var(--purple-mid);
+    color: var(--purple-light);
+    font-size: 13px;
+    font-weight: 500;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .mission-info-title { font-size: 14px; font-weight: 500; color: var(--text-primary); }
+  .mission-info-sub { font-size: 12px; color: var(--text-tertiary); }
+
+  /* TPACK DIAGRAM */
+  .tpack-wrap { display: flex; justify-content: center; margin: 12px 0; }
+  .tpack-svg { max-width: 300px; width: 100%; }
+
+  /* BLOOM CHIPS */
+  .bloom-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 6px; }
+  .bloom-chip {
+    padding: 8px 18px;
+    border-radius: 24px;
+    font-size: 14px;
+    cursor: pointer;
+    border: 0.5px solid var(--gray-border-strong);
+    background: var(--gray-bg);
+    color: var(--text-primary);
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .bloom-chip:hover { border-color: var(--purple-mid); color: var(--purple-mid); }
+  .bloom-chip.selected { background: var(--purple-mid); color: var(--purple-light); border-color: var(--purple-dark); }
+
+  /* EPC CARDS */
+  .epc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+  .epc-card {
+    padding: 14px;
+    border-radius: 10px;
+    border: 0.5px solid var(--gray-border-strong);
+    background: var(--gray-bg);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .epc-card:hover { border-color: var(--purple-mid); }
+  .epc-card.selected { border: 1.5px solid var(--purple-mid); background: var(--purple-light); }
+  .epc-card-title { font-size: 13px; font-weight: 500; color: var(--text-primary); margin-bottom: 4px; }
+  .epc-card-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+
+  /* FINAL SCREEN */
+  .final-hero {
+    text-align: center;
+    padding: 3rem 2rem 2.5rem;
+    background: var(--gray-card);
+    border: 0.5px solid var(--gray-border);
+    border-radius: 16px;
+  }
+  .final-code {
+    font-family: 'DM Mono', monospace;
+    font-size: 48px;
+    font-weight: 500;
+    color: var(--purple-mid);
+    letter-spacing: 10px;
+    margin: 1.25rem 0 0.5rem;
+  }
+  .final-code-label { font-size: 12px; color: var(--text-tertiary); margin-bottom: 1.5rem; letter-spacing: 0.05em; }
+  .final-badges { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 1.25rem 0; }
+  .final-badge {
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    background: var(--teal-light);
+    color: var(--teal-dark);
+    border: 0.5px solid #5DCAA5;
+  }
+  .final-msg { font-size: 14px; color: var(--text-secondary); max-width: 400px; margin: 0 auto 1.5rem; line-height: 1.7; }
+
+  /* BLOOM PYRAMID */
+  .bloom-pyramid { max-width: 280px; width: 100%; display: block; margin: 0 auto 8px; }
+
+  @media (max-width: 500px) {
+    .main { padding: 1rem 1rem 3rem; }
+    .card { padding: 1.25rem; }
+    .epc-grid { grid-template-columns: 1fr; }
+    .site-header h1 { font-size: 15px; }
+    .intro-title { font-size: 22px; }
+    .final-code { font-size: 36px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <h1>El Código de la Innovación Pedagógica</h1>
+  <span class="header-badge">Escape Room</span>
+</header>
+
+<div class="progress-bar" id="progress-bar">
+  <div class="progress-step active" id="ps-1">
+    <div class="progress-dot"></div>
+    <span>Misión 1</span>
+  </div>
+  <span class="progress-sep">›</span>
+  <div class="progress-step" id="ps-2">
+    <div class="progress-dot"></div>
+    <span>Misión 2</span>
+  </div>
+  <span class="progress-sep">›</span>
+  <div class="progress-step" id="ps-3">
+    <div class="progress-dot"></div>
+    <span>Misión 3</span>
+  </div>
+  <span class="progress-sep">›</span>
+  <div class="progress-step" id="ps-final">
+    <div class="progress-dot"></div>
+    <span>Caja Fuerte</span>
+  </div>
+</div>
+
+<main class="main">
+
+  <!-- INTRO -->
+  <div class="screen active" id="screen-intro">
+    <div class="intro-hero">
+      <div class="intro-icon">📚</div>
+      <h1 class="intro-title">Bienvenido, Diseñador Instruccional</h1>
+      <p class="intro-sub">Estás atrapado en una biblioteca digital antigua. Para liberar el nuevo currículo innovador, debes completar <strong>3 misiones pedagógicas</strong>. Cada misión correcta desbloquea un dígito de la caja fuerte final.</p>
+      <div class="mission-list">
+        <div class="mission-item">
+          <div class="mission-num">1</div>
+          <div>
+            <div class="mission-info-title">El Equilibrio Perfecto</div>
+            <div class="mission-info-sub">Modelo TPACK</div>
+          </div>
+        </div>
+        <div class="mission-item">
+          <div class="mission-num">2</div>
+          <div>
+            <div class="mission-info-title">Escalando la Pirámide Digital</div>
+            <div class="mission-info-sub">Taxonomía de Bloom y Tecnología</div>
+          </div>
+        </div>
+        <div class="mission-item">
+          <div class="mission-num">3</div>
+          <div>
+            <div class="mission-info-title">El Desempeño de Comprensión</div>
+            <div class="mission-info-sub">Enseñanza para la Comprensión (EpC)</div>
+          </div>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="goTo('screen-m1')">Comenzar misión 1 →</button>
+    </div>
+  </div>
+
+  <!-- MISIÓN 1: TPACK -->
+  <div class="screen" id="screen-m1">
+    <div class="card">
+      <div class="card-label">Misión 1 de 3 · Modelo TPACK</div>
+      <div class="card-title">El Equilibrio Perfecto</div>
+      <div class="story-box">
+        Frente a ti hay un diagrama antiguo colgado en la pared de la biblioteca. Tres círculos se entrelazan, pero una etiqueta clave ha sido borrada. Sin ese conocimiento, el sistema de candados no puede reconocerte como educador cualificado.
+      </div>
+      <div class="clue-box">
+        <div class="clue-label">Diagrama TPACK — encuentra el concepto faltante (marcado con ???)</div>
+        <div class="tpack-wrap">
+          <svg class="tpack-svg" viewBox="0 0 300 240" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="150" cy="82" r="68" fill="#EEEDFE" stroke="#AFA9EC" stroke-width="1.5" fill-opacity="0.75"/>
+            <circle cx="106" cy="162" r="68" fill="#E1F5EE" stroke="#5DCAA5" stroke-width="1.5" fill-opacity="0.75"/>
+            <circle cx="194" cy="162" r="68" fill="#FAEEDA" stroke="#EF9F27" stroke-width="1.5" fill-opacity="0.75"/>
+            <!-- Labels outside -->
+            <text x="150" y="22" text-anchor="middle" font-size="11" font-weight="500" fill="#3C3489" font-family="DM Sans, sans-serif">Conocimiento Tecnológico (TK)</text>
+            <text x="34" y="208" text-anchor="middle" font-size="11" font-weight="500" fill="#085041" font-family="DM Sans, sans-serif">Pedagógico (PK)</text>
+            <text x="270" y="208" text-anchor="middle" font-size="11" font-weight="500" fill="#633806" font-family="DM Sans, sans-serif">Contenido (CK)</text>
+            <!-- Inner labels -->
+            <text x="150" y="118" text-anchor="middle" font-size="10" fill="#534AB7" font-family="DM Sans, sans-serif">TCK</text>
+            <text x="124" y="158" text-anchor="middle" font-size="10" fill="#085041" font-family="DM Sans, sans-serif">TPK</text>
+            <!-- ??? box -->
+            <rect x="157" y="152" width="52" height="22" rx="5" fill="#FCEBEB" stroke="#E24B4A" stroke-width="1.2"/>
+            <text x="183" y="167" text-anchor="middle" font-size="11" fill="#A32D2D" font-weight="500" font-family="DM Mono, monospace">???</text>
+            <!-- Center -->
+            <circle cx="150" cy="140" r="20" fill="#534AB7" fill-opacity="0.12" stroke="#534AB7" stroke-width="1.2"/>
+            <text x="150" y="137" text-anchor="middle" font-size="9" font-weight="500" fill="#26215C" font-family="DM Sans, sans-serif">TPACK</text>
+            <text x="150" y="149" text-anchor="middle" font-size="9" fill="#534AB7" font-family="DM Sans, sans-serif">centro</text>
+          </svg>
+        </div>
+      </div>
+      <div class="riddle-box">
+        <div class="riddle-text">💡 "¿Qué conocimiento surge cuando el docente sabe cómo enseñar un tema específico sin usar tecnología todavía? Observa la intersección marcada con ??? — está entre los círculos Pedagógico y de Contenido."</div>
+      </div>
+      <div class="answer-group">
+        <div class="answer-label">Tu respuesta (escribe en mayúsculas, sin acentos):</div>
+        <input type="text" class="answer-input" id="ans-m1" placeholder="Escribe aquí..." oninput="this.value=this.value.toUpperCase()">
+        <div class="hint-text">Pista: son las siglas en inglés de Pedagogical Content Knowledge</div>
+        <div class="error-msg" id="err-m1">¡Sigue buscando! Revisa la intersección entre los círculos Pedagógico y de Contenido (sin tecnología).</div>
+        <div class="success-msg" id="ok-m1">✓ ¡Correcto! Primer dígito desbloqueado: <strong>7</strong></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="checkM1()">Verificar respuesta</button>
+        <button class="btn-secondary" onclick="goTo('screen-intro')">← Volver al inicio</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MISIÓN 2: BLOOM -->
+  <div class="screen" id="screen-m2">
+    <div class="card">
+      <div class="card-label">Misión 2 de 3 · Taxonomía de Bloom y Tecnología</div>
+      <div class="card-title">Escalando la Pirámide Digital</div>
+      <div class="story-box">
+        En la siguiente sala encuentras una pirámide fragmentada. Los verbos digitales están desordenados sobre una mesa. Debes identificar cuál de ellos representa el nivel más alto del pensamiento según la Taxonomía de Bloom revisada para el contexto digital.
+      </div>
+      <div class="clue-box">
+        <div class="clue-label">Pirámide de Bloom — selecciona el verbo digital del nivel "Crear"</div>
+        <svg class="bloom-pyramid" viewBox="0 0 280 170" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="140,12 276,162 4,162" fill="#EEEDFE" stroke="#AFA9EC" stroke-width="1"/>
+          <line x1="4" y1="128" x2="276" y2="128" stroke="#AFA9EC" stroke-width="0.8"/>
+          <line x1="24" y1="94" x2="256" y2="94" stroke="#AFA9EC" stroke-width="0.8"/>
+          <line x1="48" y1="60" x2="232" y2="60" stroke="#AFA9EC" stroke-width="0.8"/>
+          <line x1="76" y1="28" x2="204" y2="28" stroke="#AFA9EC" stroke-width="0.8"/>
+          <!-- Labels -->
+          <text x="140" y="24" text-anchor="middle" font-size="9.5" font-weight="500" fill="#26215C" font-family="DM Sans, sans-serif">Crear</text>
+          <text x="140" y="54" text-anchor="middle" font-size="9.5" font-weight="500" fill="#3C3489" font-family="DM Sans, sans-serif">Evaluar</text>
+          <text x="140" y="88" text-anchor="middle" font-size="9.5" fill="#534AB7" font-family="DM Sans, sans-serif">Analizar</text>
+          <text x="140" y="122" text-anchor="middle" font-size="9.5" fill="#7F77DD" font-family="DM Sans, sans-serif">Aplicar / Comprender</text>
+          <text x="140" y="154" text-anchor="middle" font-size="9.5" fill="#AFA9EC" font-family="DM Sans, sans-serif">Recordar</text>
+          <!-- Arrow -->
+          <text x="264" y="18" font-size="8" fill="#534AB7" font-family="DM Sans, sans-serif">↑ más alto</text>
+          <text x="264" y="158" font-size="8" fill="#AFA9EC" font-family="DM Sans, sans-serif">↓ más bajo</text>
+        </svg>
+        <div class="bloom-chips" id="bloom-chips">
+          <div class="bloom-chip" onclick="selectBloom(this,'PROGRAMAR')">Programar</div>
+          <div class="bloom-chip" onclick="selectBloom(this,'PUBLICAR')">Publicar</div>
+          <div class="bloom-chip" onclick="selectBloom(this,'SUBRAYAR')">Subrayar</div>
+          <div class="bloom-chip" onclick="selectBloom(this,'COMPARAR')">Comparar</div>
+        </div>
+        <div style="font-size:12px;color:#9A9A9A;">Selecciona el verbo que corresponde al nivel más alto: Crear</div>
+      </div>
+      <div class="riddle-box">
+        <div class="riddle-text">💡 "Si 'Crear' es la cima, ¿cuál de estos verbos digitales representa ese nivel? Crear implica diseñar, construir y producir algo nuevo con la tecnología — no solo recordar o comparar."</div>
+      </div>
+      <div class="answer-group">
+        <div class="answer-label">Verbo seleccionado:</div>
+        <input type="text" class="answer-input" id="ans-m2" placeholder="Selecciona una opción arriba..." readonly>
+        <div class="error-msg" id="err-m2">¡Sigue pensando! Recuerda: 'Crear' implica producir algo nuevo desde cero, no reorganizar o memorizar.</div>
+        <div class="success-msg" id="ok-m2">✓ ¡Correcto! Segundo dígito desbloqueado: <strong>4</strong></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="checkM2()">Verificar respuesta</button>
+        <button class="btn-secondary" onclick="goTo('screen-m1')">← Misión anterior</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MISIÓN 3: EPC -->
+  <div class="screen" id="screen-m3">
+    <div class="card">
+      <div class="card-label">Misión 3 de 3 · Enseñanza para la Comprensión (EpC)</div>
+      <div class="card-title">El Desempeño de Comprensión</div>
+      <div class="story-box">
+        La última puerta tiene una frase grabada con letras de bronce. Hay un espacio en blanco que solo puede completarse con el concepto correcto del Marco EpC. Identifica el elemento que hace <em>visible</em> la comprensión del estudiante mediante la acción.
+      </div>
+      <div class="clue-box">
+        <div class="clue-label">Elementos del Marco EpC — selecciona el correcto</div>
+        <div class="epc-grid" id="epc-options">
+          <div class="epc-card" onclick="selectEpc(this,'METAS DE COMPRENSION')">
+            <div class="epc-card-title">Metas de Comprensión</div>
+            <div class="epc-card-desc">Establecen qué queremos que el estudiante entienda al final de la unidad.</div>
+          </div>
+          <div class="epc-card" onclick="selectEpc(this,'HILOS CONDUCTORES')">
+            <div class="epc-card-title">Hilos Conductores</div>
+            <div class="epc-card-desc">Preguntas esenciales que organizan toda la unidad o curso completo.</div>
+          </div>
+          <div class="epc-card" onclick="selectEpc(this,'DESEMPENOS DE COMPRENSION')">
+            <div class="epc-card-title">Desempeños de Comprensión</div>
+            <div class="epc-card-desc">Actividades que demuestran y desarrollan lo que el estudiante comprende mediante acción.</div>
+          </div>
+          <div class="epc-card" onclick="selectEpc(this,'VALORACION CONTINUA')">
+            <div class="epc-card-title">Valoración Continua</div>
+            <div class="epc-card-desc">Proceso de retroalimentación constante a lo largo del aprendizaje.</div>
+          </div>
+        </div>
+      </div>
+      <div class="riddle-box">
+        <div class="riddle-text">💡 "En este modelo, no basta con saber; hay que actuar. Esto se logra a través de los... [espacio en blanco]. Son las actividades concretas que hacen visible la comprensión del estudiante."</div>
+      </div>
+      <div class="answer-group">
+        <div class="answer-label">Elemento seleccionado:</div>
+        <input type="text" class="answer-input" id="ans-m3" placeholder="Selecciona una tarjeta arriba..." readonly>
+        <div class="error-msg" id="err-m3">¡Casi! Recuerda: necesitas el elemento que hace VISIBLE la comprensión mediante acción concreta, no la evaluación ni los objetivos.</div>
+        <div class="success-msg" id="ok-m3">✓ ¡Correcto! Tercer dígito desbloqueado: <strong>2</strong></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="checkM3()">Verificar respuesta</button>
+        <button class="btn-secondary" onclick="goTo('screen-m2')">← Misión anterior</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANTALLA FINAL -->
+  <div class="screen" id="screen-final">
+    <div class="final-hero">
+      <div style="font-size:52px;margin-bottom:1rem;">🎉</div>
+      <h2 style="font-family:'Playfair Display',serif;font-size:28px;font-weight:500;margin-bottom:10px;">¡El currículo ha sido liberado!</h2>
+      <p style="font-size:14px;color:#5A5A5A;margin-bottom:0.5rem;">Has demostrado que dominas los fundamentos de la innovación pedagógica.</p>
+      <p style="font-size:13px;color:#9A9A9A;margin-bottom:1rem;">El código de la caja fuerte es:</p>
+      <div class="final-code">7 — 4 — 2</div>
+      <div class="final-code-label">PCK · PROGRAMAR · DESEMPEÑOS DE COMPRENSIÓN</div>
+      <div class="final-badges">
+        <div class="final-badge">✓ Modelo TPACK</div>
+        <div class="final-badge">✓ Taxonomía de Bloom</div>
+        <div class="final-badge">✓ EpC</div>
+      </div>
+      <p class="final-msg">Conoces la intersección del conocimiento pedagógico, tecnológico y disciplinar. Eres un diseñador instruccional de la era moderna.</p>
+      <button class="btn-secondary" onclick="resetGame()">↺ Jugar de nuevo</button>
+    </div>
+  </div>
+
+</main>
+
+<script>
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  updateProgress(id);
+  window.scrollTo(0, 0);
+}
+
+function updateProgress(id) {
+  const map = { 'screen-intro':'ps-1','screen-m1':'ps-1','screen-m2':'ps-2','screen-m3':'ps-3','screen-final':'ps-final' };
+  const order = ['ps-1','ps-2','ps-3','ps-final'];
+  const current = map[id];
+  const ci = order.indexOf(current);
+  order.forEach((ps, i) => {
+    const el = document.getElementById(ps);
+    el.className = 'progress-step' + (i < ci ? ' done' : i === ci ? ' active' : '');
+  });
+}
+
+function checkM1() {
+  const v = document.getElementById('ans-m1').value.trim().replace(/\s+/g,'').replace(/[^A-Z]/g,'');
+  const ok = v === 'PCK' || v === 'CONOCIMIENTOPEDAGOGICODELCONTENIDO';
+  document.getElementById('err-m1').classList.toggle('show', !ok);
+  document.getElementById('ok-m1').classList.toggle('show', ok);
+  if (ok) setTimeout(() => goTo('screen-m2'), 1400);
+}
+
+function selectBloom(el, val) {
+  document.querySelectorAll('#bloom-chips .bloom-chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('ans-m2').value = val;
+  document.getElementById('err-m2').classList.remove('show');
+}
+
+function checkM2() {
+  const v = document.getElementById('ans-m2').value.trim();
+  const ok = v === 'PROGRAMAR';
+  document.getElementById('err-m2').classList.toggle('show', !ok);
+  document.getElementById('ok-m2').classList.toggle('show', ok);
+  if (ok) setTimeout(() => goTo('screen-m3'), 1400);
+}
+
+function selectEpc(el, val) {
+  document.querySelectorAll('#epc-options .epc-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('ans-m3').value = val;
+  document.getElementById('err-m3').classList.remove('show');
+}
+
+function checkM3() {
+  const v = document.getElementById('ans-m3').value.trim();
+  const ok = v === 'DESEMPENOS DE COMPRENSION';
+  document.getElementById('err-m3').classList.toggle('show', !ok);
+  document.getElementById('ok-m3').classList.toggle('show', ok);
+  if (ok) setTimeout(() => goTo('screen-final'), 1400);
+}
+
+function resetGame() {
+  ['ans-m1','ans-m2','ans-m3'].forEach(id => document.getElementById(id).value = '');
+  ['err-m1','ok-m1','err-m2','ok-m2','err-m3','ok-m3'].forEach(id => document.getElementById(id).classList.remove('show'));
+  document.querySelectorAll('.bloom-chip').forEach(c => c.classList.remove('selected'));
+  document.querySelectorAll('.epc-card').forEach(c => c.classList.remove('selected'));
+  goTo('screen-intro');
+}
+</script>
+</body>
+</html>
